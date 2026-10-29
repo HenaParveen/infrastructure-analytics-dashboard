@@ -1,0 +1,178 @@
+.page {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.1fr)
+    minmax(0, 1fr);
+  min-height: 100svh;
+}
+
+
+.story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 64px;
+  padding: clamp(28px, 5vw, 72px);
+  color: #ffffff;
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      #225b7b,
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      #172554,
+      #312e81
+    );
+}
+
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 650;
+}
+
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid #8da2d7;
+  border-radius: 14px;
+}
+
+
+.eyebrow {
+  color: #bae6fd;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+
+.story h2 {
+  margin: 16px 0;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+
+.description {
+  max-width: 44ch;
+  color: #dbeafe;
+}
+
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+
+.sources span {
+  padding: 7px 13px;
+  border: 1px solid #8da2d7;
+  border-radius: 999px;
+}
+
+
+.storyFooter {
+  margin: 0;
+  color: #c7d2fe;
+  font-size: 0.875rem;
+}
+
+
+.formArea {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+}
+
+
+.panel {
+  width: min(100%, 420px);
+}
+
+
+.panel h1 {
+  margin: 24px 0 8px;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  letter-spacing: -0.04em;
+}
+
+
+.subtitle {
+  margin: 0 0 32px;
+  color: var(--color-muted);
+}
+
+
+.form {
+  display: grid;
+  gap: 22px;
+}
+
+
+.passwordGroup {
+  display: grid;
+  gap: 4px;
+}
+
+
+.reveal {
+  justify-self: end;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+
+.submit {
+  width: 100%;
+}
+
+
+.feedback {
+  min-height: 48px;
+  margin: 0;
+  color: #3730a3;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 800px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+
+  .story {
+    gap: 28px;
+    padding: 28px 24px;
+  }
+
+
+  .story h2 {
+    font-size: 2rem;
+  }
+
+
+  .storyFooter {
+    display: none;
+  }
+
+
+  .formArea {
+    padding: 36px 24px;
+  }
+}
