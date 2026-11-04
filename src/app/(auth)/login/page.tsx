@@ -1,14 +1,37 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+
+import { AUTH_TEXT } from "@/constants/string";
+import { ROUTES } from "@/constants/routes";
+
+
+import { getAuthConfig } from "@/app/api/_shared/env";
+import { getSession } from "@/app/api/auth/_server/session";
+
+
 import LoginPanel from "./_components/login-panel";
 import styles from "./login.module.css";
 
 
 export const metadata: Metadata = {
-  title: "Sign in",
+  title: AUTH_TEXT.login.pageTitle,
 };
 
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  if (await getSession()) {
+    redirect(ROUTES.dashboard);
+  }
+
+
+  const isMock =
+    getAuthConfig().mode === "mock";
+
+
+  const text = AUTH_TEXT.app;
+
+
   return (
     <main className={styles.page}>
       <section
@@ -20,47 +43,47 @@ export default function LoginPage() {
             className={styles.brandMark}
             aria-hidden="true"
           >
-            IA
+            {text.initials}
           </span>
 
 
-          <span>Infrastructure Analytics</span>
+          <span>{text.name}</span>
         </div>
 
 
         <div>
           <p className={styles.eyebrow}>
-            ONE WORKSPACE. A CLEARER PICTURE.
+            {text.eyebrow}
           </p>
 
 
           <h2 id="workspace-title">
-            Understand your infrastructure.
+            {text.headline}
             <br />
-            Act with confidence.
+            {text.headlineNext}
           </h2>
 
 
           <p className={styles.description}>
-            Bring device inventory, performance
-            metrics and alerts into one focused
-            workspace.
+            {text.description}
           </p>
 
 
           <div
             className={styles.sources}
-            aria-label="Planned data sources"
+            aria-label={text.sourcesLabel}
           >
-            <span>Inventory</span>
-            <span>Metrics</span>
-            <span>Alerts</span>
+            {text.sources.map(source => (
+              <span key={source}>
+                {source}
+              </span>
+            ))}
           </div>
         </div>
 
 
         <p className={styles.storyFooter}>
-          Visibility. Context. Better decisions.
+          {text.footer}
         </p>
       </section>
 
@@ -69,7 +92,7 @@ export default function LoginPage() {
         className={styles.formArea}
         aria-labelledby="signin-title"
       >
-        <LoginPanel />
+        <LoginPanel isMock={isMock} />
       </section>
     </main>
   );

@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "./globals.css";   
+
+
+import { AUTH_TEXT } from "@/constants/string";
+import "./globals.css";
 
 
 export const metadata: Metadata = {
   title: {
-    default: "Infrastructure Analytics",
-    template: "%s | Infrastructure Analytics",
+    default: AUTH_TEXT.app.name,
+   template: "%s | " + AUTH_TEXT.app.name,
   },
-  description:
-    "Infrastructure monitoring and analytics workspace.",
+  description: AUTH_TEXT.app.description,
 };
 
 
-type RootLayoutProps = Readonly<{
-  children: ReactNode;
-}>;
-
 export default function RootLayout({
   children,
-}: RootLayoutProps) {
+}: Readonly<{
+  children: ReactNode;
+}>) {
   return (
     <html lang="en">
       <body>{children}</body>

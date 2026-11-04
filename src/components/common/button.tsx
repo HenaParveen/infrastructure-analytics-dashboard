@@ -1,12 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
 import styles from "./common.module.css";
+import { AUTH_TEXT } from "@/constants/string";
 
 
 type ButtonProps =
   ButtonHTMLAttributes<HTMLButtonElement> & {
     isLoading?: boolean;
   };
-
 
 export default function Button({
   children,
@@ -20,13 +20,16 @@ export default function Button({
     <button
       {...props}
       type={type}
-      className={[styles.button, className]
-        .filter(Boolean)
-        .join(" ")}
+      className={[
+        styles.button,
+        className,
+      ].filter(Boolean).join(" ")}
       disabled={disabled || isLoading}
       aria-busy={isLoading}
     >
-      {isLoading ? "Please wait…" : children}
+      {isLoading
+        ? AUTH_TEXT.common.pending
+        : children}
     </button>
   );
 }
