@@ -135,3 +135,120 @@ export const INVENTORY_TEXT = {
   },
 } as const;
 
+
+export const EXPLORER_TEXT = {
+  legend: "Find devices",
+
+
+  search: "Search devices",
+  searchHint:
+    "Search by name, ID, type or location. Press Enter or Apply filters.",
+  searchPlaceholder: "Example: router or Pune",
+
+
+  status: "Status",
+  allStatuses: "All statuses",
+
+
+  sort: "Sort by",
+  sorts: {
+    "name-asc": "Name: A to Z",
+    "name-desc": "Name: Z to A",
+    "type-asc": "Type: A to Z",
+    "type-desc": "Type: Z to A",
+    "location-asc": "Location: A to Z",
+    "location-desc": "Location: Z to A",
+    "status-asc": "Status: A to Z",
+    "status-desc": "Status: Z to A",
+  },
+
+
+  apply: "Apply filters",
+  reset: "Reset filters",
+
+
+  summaryNote:
+    "Summary cards cover all authorized devices. Filters apply only to the table.",
+
+
+  tableCaption:
+    "Authorized device inventory matching the current filters",
+
+
+  results: (from: number, to: number, total: number) =>
+    `Showing ${from}-${to} of ${total} matching devices`,
+
+
+  page: (current: number, total: number) =>
+    `Page ${current} of ${total}`,
+
+
+  pagination: "Device results pages",
+  previous: "Previous",
+  next: "Next",
+
+
+  noMatches: "No matching devices",
+  noMatchesDescription:
+    "Try a different search or reset the filters. Your inventory is not empty.",
+
+
+  invalidTitle: "These filters are not valid",
+  invalidDescription:
+    "Use one value per filter, a positive page number and a search of at most 80 characters.",
+} as const;
+
+export const ANALYTICS_TEXT = {
+  title: "Multi-source analytics",
+  description:
+    "Inventory, utilization and request history for your authorized workspace.",
+
+
+  back: "Back to devices",
+  loading: "Loading analytics…",
+  refresh: "Refresh analytics",
+
+
+  inventory: "Inventory summary",
+  utilization: "Reported utilization",
+  history: "Request history",
+
+
+  labels: {
+    total: "Total devices",
+    online: "Online",
+    offline: "Offline",
+    unknown: "Unknown",
+  },
+
+
+  cpu: "CPU usage",
+  memory: "Memory usage",
+  measuredAt: "Reported at (UTC)",
+
+
+  date: "Date",
+  requests: "Requests",
+  tableCaption: "Reported requests by date",
+  tableRegion: "Request history; scroll horizontally if needed",
+
+
+  empty: "No request history was reported.",
+  unavailable:
+    "This data source is unavailable. No zero values have been substituted.",
+  partial:
+    "Some sources are unavailable. Other sections show the data that was successfully loaded.",
+  error: "Analytics could not be loaded. Please try again.",
+
+
+  sources: {
+    mock: "Mock source · Fictional sample data",
+    live: "Live source",
+  },
+} as const;
+
+export const ANALYTICS_CHART_TEXT = {
+  open: "View analytics",
+  noDevices: "No devices were reported for this workspace.",
+  historyNote: "Only reported dates are plotted. The table lists the exact counts.",
+} as const;

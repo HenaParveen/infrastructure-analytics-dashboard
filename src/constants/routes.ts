@@ -1,5 +1,6 @@
 export const ROUTES = {
   login: "/login",
+  analytics: "/dashboard/analytics",
   dashboard: "/dashboard",
   authLogin: "/api/auth/login",
   authLogout: "/api/auth/logout",

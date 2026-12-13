@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -13,10 +14,12 @@ import {
 } from "@/app/api/_shared/env";
 
 
+import { ANALYTICS_CHART_TEXT, AUTH_TEXT, EXPLORER_TEXT, INVENTORY_TEXT } from "@/constants/string";
+
 import {
-  AUTH_TEXT,
-  INVENTORY_TEXT,
-} from "@/constants/string";
+  deviceQueryParams,
+  parseDeviceQuery,
+} from "@/app/api/devices/_schemas/devices-query.schema";
 
 
 import {
@@ -26,12 +29,8 @@ import {
 
 
 import LogoutButton from "@/components/common/logout-button";
-
-
 import InventoryPanel from "./_components/inventory-panel";
 import InventoryLoading from "./_components/inventory-loading";
-
-
 import styles from "./dashboard.module.css";
 
 
@@ -40,7 +39,13 @@ export const metadata: Metadata = {
 };
 
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<
+    Record<string, string | string[] | undefined>
+  >;
+}) {
   const session = await getSession();
 
 
@@ -52,10 +57,12 @@ export default async function DashboardPage() {
   const text = AUTH_TEXT.dashboard;
 
 
-  const allowed =
-    session.permissions.includes(
-      DASHBOARD_PERMISSION
-    );
+  const allowed = session.permissions.includes(
+    DASHBOARD_PERMISSION
+  );
+
+
+  const parsed = parseDeviceQuery(await searchParams);
 
 
   return (
@@ -76,22 +83,34 @@ export default async function DashboardPage() {
         <strong>{session.user.name}</strong>
       </p>
 
+<p className={styles.subtitle}>{INVENTORY_TEXT.description}</p>
+      {allowed && (
+        <p><Link href={ROUTES.analytics} prefetch={false}>{ANALYTICS_CHART_TEXT.open}</Link></p>
+      )}
+      {!allowed ? <p role="alert">{text.denied}</p> : !parsed.success ? (
+        <section className={styles.card}>
+          <h2>{EXPLORER_TEXT.invalidTitle}</h2>
 
-      <p className={styles.subtitle}>
-        {INVENTORY_TEXT.description}
-      </p>
+
+          <p role="alert">
+            {EXPLORER_TEXT.invalidDescription}
+          </p>
 
 
-      {allowed ? (
+          <Link
+            href={ROUTES.dashboard}
+            prefetch={false}
+          >
+            {EXPLORER_TEXT.reset}
+          </Link>
+        </section>
+      ) : (
         <Suspense
+          key={deviceQueryParams(parsed.data).toString()}
           fallback={<InventoryLoading />}
         >
-          <InventoryPanel />
+          <InventoryPanel query={parsed.data} />
         </Suspense>
-      ) : (
-        <p role="alert">
-          {text.denied}
-        </p>
       )}
 
 

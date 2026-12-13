@@ -24,10 +24,11 @@ export default defineConfig({
     environment: "node",
 
 
-    include: [
-      "tests/auth.test.ts",
-      "tests/devices.test.ts",
-    ],
+   include: [
+  "tests/auth.test.ts",
+  "tests/devices.test.ts",
+  "tests/device-explorer.test.ts",
+  ],
 
 
     env: {

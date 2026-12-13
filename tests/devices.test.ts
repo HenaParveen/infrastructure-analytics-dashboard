@@ -14,8 +14,11 @@ import { SignJWT } from "jose";
 import { http, HttpResponse } from "msw";
 
 
-import { GET } from "@/app/api/devices/route";
+// import { GET } from "@/app/api/devices/route";
 
+import {
+  GET as getDevicesRoute,
+} from "@/app/api/devices/route";
 
 import {
   getDevicesOverview,
@@ -44,6 +47,9 @@ import {
 
 import { mockServer } from "@/mocks/node";
 
+const GET = () => getDevicesRoute(
+  new Request("http://localhost:3000/api/devices")
+);
 
 const cookie = vi.hoisted(() => ({
   value: "",
@@ -113,7 +119,7 @@ describe("inventory integration", () => {
       await signIn();
 
 
-      const response = await GET();
+      const response = await getDevicesRoute();
 
 
       expect(response.status).toBe(200);

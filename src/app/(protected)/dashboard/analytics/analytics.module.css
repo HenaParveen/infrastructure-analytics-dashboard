@@ -1,0 +1,44 @@
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+.cards > section { min-width: 0; margin-top: 0; }
+.history { grid-column: 1 / -1; }
+
+
+.distribution { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.pie { width: clamp(108px, 16vw, 152px); max-width: 100%; height: auto; }
+.pie path, .pie circle { fill: currentColor; }
+.online { color: #067647; }
+.offline { color: var(--color-danger); }
+.unknown { color: var(--color-muted); }
+.counts { flex: 1 1 140px; margin: 0; }
+.counts > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.counts dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.swatch { display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border-radius: 50%; background: currentColor; }
+
+
+.bars { display: grid; gap: 16px; margin: 0; }
+.barMeasure { display: grid; grid-template-columns: minmax(0, 1fr) 7ch; align-items: center; gap: 12px; margin: 4px 0 0; }
+.barMeasure svg { display: block; width: 100%; height: 12px; border-radius: 6px; }
+.barMeasure span { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.track { fill: #e2e8f0; }
+.cpu { fill: #2563eb; }
+.memory { fill: #6d28d9; }
+
+
+.linePlot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 8px; }
+.axisTitle { grid-column: 1 / -1; margin: 0; font-weight: 650; }
+.yLabels { display: flex; flex-direction: column; justify-content: space-between; text-align: right; }
+.yLabels, .dates { color: var(--color-muted); font-size: 0.8125rem; }
+.line { display: block; width: 100%; height: clamp(128px, 24vw, 220px); }
+.gridLine { stroke: var(--color-border); }
+.trend { fill: none; stroke: var(--color-primary); stroke-width: 2.5; stroke-linejoin: round; }
+.point { fill: var(--color-primary); }
+.dates { grid-column: 2; display: flex; justify-content: space-between; gap: 8px; }
+.dates > :only-child { margin-inline: auto; }
+.historyTable table { min-width: 0; }
+
+
+@media (max-width: 700px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .historyTable th, .historyTable td { padding: 10px; }
+}

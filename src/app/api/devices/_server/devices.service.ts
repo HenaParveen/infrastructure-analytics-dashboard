@@ -2,6 +2,8 @@ import "server-only";
 
 
 import { cookies } from "next/headers";
+
+
 import { DASHBOARD_PERMISSION } from "@/constants/routes";
 
 
@@ -23,9 +25,17 @@ import {
 } from "../_schemas/devices.schema";
 
 
-import type {
-  DevicesOverview,
+import {
+  DEFAULT_DEVICE_QUERY,
+  type DeviceQuery,
+  type DevicesOverview,
 } from "../_contracts/devices.types";
+
+
+import {
+  deviceQueryParams,
+  parseDeviceQuery,
+} from "../_schemas/devices-query.schema";
 
 
 import { getInventoryConfig } from "./inventory.config";
@@ -34,55 +44,46 @@ import { getInventoryConfig } from "./inventory.config";
 const MAX_RESPONSE_BYTES = 128 * 1024;
 
 
-export async function getDevicesOverview():
-  Promise<DevicesOverview> {
+export async function getDevicesOverview(
+  input: DeviceQuery = DEFAULT_DEVICE_QUERY
+): Promise<DevicesOverview> {
   const session = await getSession();
 
 
   if (!session) {
-    throw new ApiError(
-      401,
-      "UNAUTHENTICATED"
-    );
+    throw new ApiError(401, "UNAUTHENTICATED");
   }
 
 
-  if (
-    !session.permissions.includes(
-      DASHBOARD_PERMISSION
-    )
-  ) {
-    throw new ApiError(
-      403,
-      "ACCESS_DENIED"
-    );
+  if (!session.permissions.includes(DASHBOARD_PERMISSION)) {
+    throw new ApiError(403, "ACCESS_DENIED");
   }
 
 
   const store = await cookies();
-
-
-  const token = store.get(
-    sessionCookie().name
-  )?.value;
+  const token = store.get(sessionCookie().name)?.value;
 
 
   if (!token) {
-    throw new ApiError(
-      401,
-      "UNAUTHENTICATED"
-    );
+    throw new ApiError(401, "UNAUTHENTICATED");
   }
 
 
+  const parsed = parseDeviceQuery(input);
+
+
+  if (!parsed.success) {
+    throw new ApiError(400, "INVALID_DEVICE_QUERY");
+  }
+
+
+  const query = parsed.data;
   const config = getInventoryConfig();
 
 
   const url = new URL(config.url);
-  url.searchParams.set(
-    "limit",
-    String(config.limit)
-  );
+  url.search = deviceQueryParams(query).toString();
+  url.searchParams.set("limit", String(config.limit));
 
 
   let response: Response;
@@ -96,41 +97,25 @@ export async function getDevicesOverview():
       },
       cache: "no-store",
       redirect: "error",
-
-
-      signal: AbortSignal.timeout(
-        config.timeoutMs
-      ),
+      signal: AbortSignal.timeout(config.timeoutMs),
     });
   } catch {
-    throw new ApiError(
-      503,
-      "INVENTORY_UNAVAILABLE"
-    );
+    throw new ApiError(503, "INVENTORY_UNAVAILABLE");
   }
 
 
   if (response.status === 403) {
-    throw new ApiError(
-      403,
-      "INVENTORY_ACCESS_DENIED"
-    );
+    throw new ApiError(403, "INVENTORY_ACCESS_DENIED");
   }
 
 
   if (response.status === 401) {
-    throw new ApiError(
-      502,
-      "INVENTORY_TOKEN_REJECTED"
-    );
+    throw new ApiError(502, "INVENTORY_TOKEN_REJECTED");
   }
 
 
   if (!response.ok) {
-    throw new ApiError(
-      503,
-      "INVENTORY_UNAVAILABLE"
-    );
+    throw new ApiError(503, "INVENTORY_UNAVAILABLE");
   }
 
 
@@ -151,42 +136,54 @@ export async function getDevicesOverview():
       contentType !== "application/json" ||
       length > MAX_RESPONSE_BYTES
     ) {
-      throw new Error(
-        "Unexpected inventory response"
-      );
+      throw new Error("Unexpected inventory response");
     }
 
 
-    // One body read. Do not call text()/json() again.
+    // Keep the existing corrected reader. One body read only.
     const payload = inventorySchema.parse(
-      await readJson(
-        response,
-        MAX_RESPONSE_BYTES
-      )
+      await readJson(response, MAX_RESPONSE_BYTES)
     );
 
 
     if (
-      payload.rows.length !==
-      Math.min(
-        payload.totals.all,
-        config.limit
+      payload.pagination.limit !== config.limit ||
+      payload.pagination.page !== Math.min(
+        query.page,
+        payload.pagination.pages
       )
     ) {
-      throw new Error(
-        "Incomplete inventory preview"
-      );
+      throw new Error("Mismatched inventory page");
+    }
+
+
+    const data = mapInventory(payload);
+
+
+    const available = query.status === "all"
+      ? data.summary.total
+      : data.summary[query.status];
+
+
+    if (
+      data.pagination.totalItems > available ||
+      (!query.q && data.pagination.totalItems !== available) ||
+      (
+        query.status !== "all" &&
+        data.devices.some(
+          device => device.status !== query.status
+        )
+      )
+    ) {
+      throw new Error("Mismatched inventory filter");
     }
 
 
     return {
-      ...mapInventory(payload),
+      ...data,
       source: config.mode,
     };
   } catch {
-    throw new ApiError(
-      502,
-      "INVALID_INVENTORY_RESPONSE"
-    );
+    throw new ApiError(502, "INVALID_INVENTORY_RESPONSE");
   }
 }
